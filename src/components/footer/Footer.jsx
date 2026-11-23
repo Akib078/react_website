@@ -12,6 +12,10 @@ import {
 import logo from "../pic/logo.png";
 import resume from "../pic/Akib_Rahman_Resume.pdf";
 
+// The build uses relative asset paths (homepage "./"). A relative url() inside a CSS variable
+// is resolved from the stylesheet folder, which breaks the logo in production, so make it absolute.
+const logoUrl = new URL(logo, document.baseURI).href;
+
 const LINKS = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
@@ -43,7 +47,7 @@ const Footer = () => {
                 className="footer__logo"
                 role="img"
                 aria-label="Akib Rahman"
-                style={{ "--logo-url": `url(${logo})` }}
+                style={{ "--logo-url": `url(${logoUrl})` }}
               />
             </a>
             <p className="footer__roles">Product Manager · QA Engineer · Business Analyst</p>

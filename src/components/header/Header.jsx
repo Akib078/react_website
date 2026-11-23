@@ -3,6 +3,10 @@ import "./header.css";
 import logo from "../pic/logo.png";
 import { FiMoon, FiSun } from "react-icons/fi";
 
+// The build uses relative asset paths (homepage "./"). A relative url() inside a CSS variable
+// is resolved from the stylesheet folder, which breaks the logo in production, so make it absolute.
+const logoUrl = new URL(logo, document.baseURI).href;
+
 const LINKS = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
@@ -95,7 +99,7 @@ function Header() {
             className="navbar-logo"
             role="img"
             aria-label="Akib Rahman"
-            style={{ "--logo-url": `url(${logo})` }}
+            style={{ "--logo-url": `url(${logoUrl})` }}
           />
         </a>
 
