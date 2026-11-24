@@ -2,16 +2,17 @@ import React from "react";
 import "./record.css";
 import CardFx from "../common/CardFx";
 import DotGrid from "../common/DotGrid";
-import Sparkles from "../common/Sparkles";
+import Fireworks from "../common/Fireworks";
 import Aos from "aos";
 import "aos/dist/aos.css";
 Aos.init();
 
 // Twinkling stars in each education card: x %, y %, size px, colour, delay s
-const EDU_SPARKLES = [
-  [[88, 12, 10, "v", 0], [70, 30, 6, "c", -1.6], [94, 52, 7, "p", -2.9], [80, 86, 9, "v", -0.9], [56, 92, 6, "c", -3.6], [62, 8, 6, "c", -2.2]],
-  [[90, 16, 8, "c", -0.7], [66, 24, 6, "v", -2.4], [95, 58, 9, "v", -1.3], [76, 82, 7, "p", -3.2], [52, 90, 6, "c", -0.2], [84, 44, 5, "c", -3.9]],
-  [[86, 10, 9, "p", -1.1], [72, 34, 6, "v", -3.0], [93, 50, 8, "c", -0.4], [82, 88, 10, "v", -2.0], [58, 94, 6, "v", -3.5], [64, 14, 6, "c", -1.8]],
+// Firework bursts on the right side of each Education card: [x %, y %, radius px, tone, delay s]
+const EDU_FIREWORKS = [
+  [[84, 26, 30, "v", 0], [68, 70, 22, "c", -1.4], [93, 78, 18, "p", -2.8]],
+  [[88, 30, 26, "c", -0.7], [70, 76, 20, "p", -2.1], [92, 72, 16, "v", -3.5]],
+  [[82, 24, 28, "p", -1.1], [72, 72, 20, "v", -2.5], [94, 66, 18, "c", -3.9]],
 ];
 
 // Content taken from Akib_Rahman_Resume.pdf
@@ -165,7 +166,8 @@ const Record = () => {
               data-aos-duration="900"
               data-aos-delay={i * 120}
             >
-              <Sparkles list={EDU_SPARKLES[i % EDU_SPARKLES.length]} layer />
+              <span className="edu__aurora" aria-hidden="true" />
+              <Fireworks list={EDU_FIREWORKS[i % EDU_FIREWORKS.length]} />
               <div className="about-card__body">
               <span className="edu__date">
                 <span className="dot" aria-hidden="true" />

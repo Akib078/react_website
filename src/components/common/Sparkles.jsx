@@ -1,7 +1,7 @@
 import React from "react";
 import "./sparkles.css";
 
-// Twinkling four-point star sparkles (used in the Contact section and the Education cards).
+// Twinkling four-point star sparkles (used in the Contact section).
 // list: [x %, y %, size px, tone ("v" violet, "c" cyan, "p" pink), animation delay s]
 // layer: wrap them in their own clipped layer that fills the parent card
 const Sparkles = ({ list, layer = false }) => {

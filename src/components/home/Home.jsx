@@ -47,8 +47,8 @@ const Home = () => {
         </div>
 
         <div className="home__text">
-          <h1 className="home__title" data-aos="fade-up" data-aos-duration="1500">
-            Hello! I am <span className="home__name">Akib.</span>
+          <h1 className="home__title home__headline" data-aos="fade-up" data-aos-duration="1500">
+            Akib <span className="home__name">Rahman</span>
           </h1>
           <p className="home__title home__role" data-aos="fade-up" data-aos-duration="1500">
             A{" "}
@@ -65,7 +65,8 @@ const Home = () => {
             </span>
           </p>
           <p className="home__subtitle" data-aos="fade-up" data-aos-duration="2000">
-            Welcome to my personal portfolio. Hope you will like it!
+            Welcome to my personal portfolio! I turn business needs into clear requirements,
+            well-tested software and data-driven decisions.
           </p>
           <div className="home__actions" data-aos="fade-up" data-aos-duration="2500">
             <a href={cv} download="Akib_Rahman_Resume.pdf" className="home__button">

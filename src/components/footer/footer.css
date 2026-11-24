@@ -33,8 +33,26 @@
   filter: blur(90px);
   pointer-events: none;
 }
+/* big bold name in the background, in the middle of the footer */
+.footer__bigname {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: clamp(5.6rem, 14.5vw, 24rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  /* white at night (ink colour in the morning theme), very faint */
+  color: rgba(var(--ink-rgb), 0.04);
+  pointer-events: none;
+  user-select: none;
+}
 .footer__inner {
   position: relative;
+  z-index: 1;
   max-width: 1100px;
   margin: 0 auto;
 }

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "./header.css";
 import logo from "../pic/logo.png";
-import { FiMoon, FiSun } from "react-icons/fi";
 
 // The build uses relative asset paths (homepage "./"). A relative url() inside a CSS variable
 // is resolved from the stylesheet folder, which breaks the logo in production, so make it absolute.
@@ -114,18 +113,24 @@ function Header() {
         </ul>
 
         <div className="navbar-actions">
+        {/* day/night switch: sun + clouds by day, the sun slides over and becomes a moon at night */}
         <button
           type="button"
-          className="theme-toggle"
+          role="switch"
+          aria-checked={!isLight}
+          className={`theme-switch ${isLight ? "is-day" : "is-night"}`}
           onClick={toggleTheme}
-          aria-label={isLight ? "Switch to night mode" : "Switch to morning mode"}
-          title={isLight ? "Night mode" : "Morning mode"}
+          aria-label="Night mode"
+          title={isLight ? "Switch to night mode" : "Switch to morning mode"}
         >
-          <span className={`theme-toggle__icon${isLight ? "" : " is-shown"}`} aria-hidden="true">
-            <FiSun />
+          <span className="theme-switch__stars" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
           </span>
-          <span className={`theme-toggle__icon${isLight ? " is-shown" : ""}`} aria-hidden="true">
-            <FiMoon />
+          <span className="theme-switch__clouds" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <span className="theme-switch__knob" aria-hidden="true">
+            <i></i><i></i><i></i>
           </span>
         </button>
 

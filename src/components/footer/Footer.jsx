@@ -39,6 +39,8 @@ const Footer = () => {
   return (
     <footer className="footer">
       <div className="footer__line" aria-hidden="true" />
+      {/* big faint name behind the footer content */}
+      <div className="footer__bigname" aria-hidden="true">AKIB RAHMAN</div>
       <div className="footer__inner">
         <div className="footer__top">
           <div className="footer__brand">

@@ -243,6 +243,14 @@ html[data-theme="light"] .home__photo-wrap::after {
   margin-bottom: 1.2rem;
   color: var(--text);
 }
+/* the big bold name line */
+.home__headline {
+  font-size: 6rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin-bottom: 1.4rem;
+}
 .home__name {
   background: linear-gradient(135deg, var(--name-start) 0%, #6c63ff 50%, #00d4ff 100%);
   -webkit-background-clip: text;
@@ -263,7 +271,8 @@ html[data-theme="light"] .home__photo-wrap::after {
 .home__subtitle {
   color: var(--muted);
   font-size: 1.6rem;
-  line-height: 1.6;
+  line-height: 1.7;
+  max-width: 62ch;
   margin-bottom: 3rem;
 }
 
@@ -329,6 +338,13 @@ html[data-theme="light"] .home__photo-wrap::after {
   .home__title {
     font-size: 3.6rem;
   }
+  .home__headline {
+    font-size: 5rem;
+  }
+  .home__subtitle {
+    margin-left: auto;
+    margin-right: auto;
+  }
   .home__role {
     font-size: 2.8rem;
   }
@@ -345,6 +361,9 @@ html[data-theme="light"] .home__photo-wrap::after {
   }
   .home__title {
     font-size: 2.8rem;
+  }
+  .home__headline {
+    font-size: clamp(3.4rem, 10vw, 4.2rem);
   }
   .home__role {
     font-size: 2.2rem;
