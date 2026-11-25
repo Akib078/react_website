@@ -89,35 +89,27 @@
   gap: 3.2rem;
 }
 
-/* ---------- card = a book: left page + a page that turns ---------- */
+/* ---------- card + book cover ---------- */
 .project-card {
   --brand: var(--accent);
   --radius: 26px;
   position: relative;
-  display: grid;
-  grid-template-columns: 50% 50%; /* equal halves so the cover fits exactly */
-  perspective: 2400px;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    grid-template-columns 0.9s cubic-bezier(0.65, 0, 0.25, 1);
-}
-/* once opened: back to the single-card layout (small photo column, wide details) */
-.project-card.is-flat {
-  grid-template-columns: 36rem calc(100% - 36rem);
-}
-.project-card.is-flat .project-card__left::after,
-.project-card.is-flat .project-card__body::before {
-  opacity: 0;
+  perspective: 3200px;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .project-card:hover {
   transform: translateY(-5px);
 }
 
-/* each page (and the merged one-card background): surface + slowly rotating violet border */
-.project-card__flatbg,
-.project-card__sheet {
+/* the card: one blended surface with a slowly rotating violet border */
+.project-card__inner {
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: 36rem minmax(0, 1fr);
+  align-items: center;
+  border-radius: var(--radius);
   border: 1.5px solid transparent;
   background: linear-gradient(var(--surface), var(--surface)) padding-box,
     conic-gradient(
@@ -130,140 +122,79 @@
       )
       border-box;
   animation: proj-border 10s linear infinite;
-  box-shadow: 0 25px 50px -12px rgba(var(--shadow-rgb), calc(0.6 * var(--shadow-k))), 0 0 18px rgba(108, 99, 255, 0.14);
+  box-shadow: 0 25px 50px -12px rgba(var(--shadow-rgb), calc(0.6 * var(--shadow-k))), 0 0 18px rgba(108, 99, 255, 0.16);
+  transition: box-shadow 0.35s ease;
 }
-.project-card:nth-child(even) .project-card__sheet,
-.project-card:nth-child(even) .project-card__flatbg {
+.project-card:nth-child(even) .project-card__inner {
   animation-direction: reverse;
-}
-
-/* merged background: sits behind both pages, invisible until the card settles */
-.project-card__flatbg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: var(--radius);
-  opacity: 0;
-  transition: opacity 0.6s ease;
-  pointer-events: none;
-}
-.project-card.is-flat .project-card__flatbg {
-  opacity: 1;
-}
-.project-card__left,
-.project-card__page {
-  z-index: 1;
-}
-/* then the pages drop their own backgrounds, borders and backdrops */
-.project-card.is-merged .project-card__sheet {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  animation: none;
-}
-.project-card.is-merged .project-card__sheet > .fx__gradient,
-.project-card.is-merged .project-card__sheet > .fx__orb,
-.project-card.is-merged .project-card__sheet > .fx__particles {
-  display: none;
-}
-.project-card:hover .project-card__flatbg {
-  box-shadow: 0 30px 60px -12px rgba(var(--shadow-rgb), calc(0.7 * var(--shadow-k))), 0 0 30px rgba(108, 99, 255, 0.3);
 }
 @keyframes proj-border {
   to {
     --proj-angle: 360deg;
   }
 }
-.project-card__left {
+.project-card:hover .project-card__inner {
+  box-shadow: 0 30px 60px -12px rgba(var(--shadow-rgb), calc(0.7 * var(--shadow-k))), 0 0 30px rgba(108, 99, 255, 0.3);
+}
+/* card sits in the cover's shadow until it opens */
+.project-card__inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: rgba(var(--shadow-rgb), 0.55);
+  opacity: 1;
+  transition: opacity 1.8s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.project-card.is-open .project-card__inner::after {
+  opacity: 0;
+}
+
+/* ---------- the book cover ---------- */
+.project-card__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: var(--radius) 0 0 var(--radius);
-  border-right-width: 0;
+  gap: 4rem;
+  padding: 4rem 5.6rem 4rem 6.4rem;
+  border-radius: var(--radius);
+  border: 1.5px solid rgba(108, 99, 255, 0.55);
+  background: radial-gradient(circle at 18% 20%, rgba(108, 99, 255, 0.35), transparent 50%),
+    radial-gradient(circle at 92% 90%, rgba(0, 212, 255, 0.16), transparent 45%),
+    linear-gradient(150deg, #2a2470 0%, #141038 55%, #0a0820 100%);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55), 0 0 22px rgba(108, 99, 255, 0.2);
+  color: #e8eaf6;
+  pointer-events: none;
+  /* hinged on the left edge; opens away to the left and disappears past 90deg */
+  transform-origin: left center;
+  transform: rotateY(0deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 1.8s cubic-bezier(0.65, 0, 0.25, 1);
 }
-/* gutter shadow on both sides of the spine */
-.project-card__left::after,
-.project-card__body::before {
+.project-card.is-open .project-card__cover {
+  transform: rotateY(-180deg);
+}
+/* spine along the hinge */
+.project-card__cover::after {
   content: "";
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 3.2rem;
-  z-index: 3;
-  pointer-events: none;
-  transition: opacity 0.7s ease;
-}
-.project-card__left::after {
-  right: 0;
-  background: linear-gradient(270deg, rgba(var(--shadow-rgb), calc(0.35 * var(--shadow-k))), transparent);
-}
-.project-card__body::before {
   left: 0;
-  background: linear-gradient(90deg, rgba(var(--shadow-rgb), calc(0.35 * var(--shadow-k))), transparent);
-}
-
-/* the turning page: hinged on the spine; closed = folded over the left page */
-.project-card__page {
-  position: relative;
-  transform-style: preserve-3d;
-  transform-origin: left center;
-  transform: rotateY(-180deg);
-  transition: transform 1.8s cubic-bezier(0.65, 0, 0.25, 1);
-}
-.project-card.is-open .project-card__page {
-  transform: rotateY(0deg);
-}
-.project-card__body,
-.project-card__cover {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.project-card__body {
-  height: 100%;
-  border-radius: 0 var(--radius) var(--radius) 0;
-  border-left-width: 0;
-}
-/* page is shaded while lifted and brightens as it lands */
-.project-card__body::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
+  width: 2.2rem;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.05) 70%, transparent);
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(var(--shadow-rgb), 0.6), rgba(var(--shadow-rgb), 0.2));
-  opacity: 1;
-  transition: opacity 1.8s cubic-bezier(0.65, 0, 0.25, 1);
-}
-.project-card.is-open .project-card__body::after {
-  opacity: 0;
-}
-
-/* ---------- the book cover (back of the turning page) ---------- */
-.project-card__cover {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  transform: rotateY(180deg);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.2rem;
-  padding: 4rem 4.4rem;
-  /* after the flip, its left edge is the outer edge of the closed book */
-  border-radius: var(--radius) 0 0 var(--radius);
-  background: radial-gradient(circle at 20% 15%, rgba(108, 99, 255, 0.35), transparent 55%),
-    radial-gradient(circle at 90% 90%, rgba(0, 212, 255, 0.18), transparent 50%),
-    linear-gradient(150deg, #2a2470 0%, #141038 55%, #0a0820 100%);
-  border: 1.5px solid rgba(108, 99, 255, 0.55);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55), 0 0 22px rgba(108, 99, 255, 0.2),
-    inset -14px 0 22px -12px rgba(0, 0, 0, 0.6); /* spine shading */
-  color: #e8eaf6;
 }
 /* thin inner frame, like an embossed cover */
 .project-card__cover::before {
   content: "";
   position: absolute;
-  inset: 1.4rem;
+  inset: 1.4rem 1.4rem 1.4rem 3.2rem;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   pointer-events: none;
@@ -273,42 +204,50 @@
 }
 .project-card__cover > .project-card__cover-mark {
   position: absolute;
-  right: -3rem;
-  bottom: -3rem;
-  width: 20rem;
-  height: 20rem;
+  right: -2rem;
+  bottom: -4rem;
+  width: 24rem;
+  height: 24rem;
   color: var(--brand);
   opacity: 0.12;
   transform: rotate(-12deg);
 }
 .project-card__cover-num {
-  font-size: 6.4rem;
+  flex-shrink: 0;
+  font-size: 9rem;
   font-weight: 700;
   line-height: 1;
+  padding-right: 4rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
   background: linear-gradient(135deg, #8f88ff, #00d4ff);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
+.project-card__cover-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
 .project-card__cover-cat {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #9d97ff;
 }
 .project-card__cover-title {
-  font-size: 2.2rem;
+  font-size: 2.8rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.3;
   color: #fff;
-  max-width: 34rem;
+  max-width: 56rem;
 }
 .project-card__cover-icons {
   display: flex;
-  gap: 1.2rem;
-  margin-top: 0.8rem;
-  font-size: 2.2rem;
+  gap: 1.4rem;
+  margin-top: 0.6rem;
+  font-size: 2.4rem;
 }
 .project-card__cover-icons svg {
   filter: drop-shadow(0 0 8px currentColor);
@@ -357,11 +296,6 @@
 .project-card__media {
   position: relative;
   z-index: 2;
-  width: min(100%, 42rem);
-  padding: 3.2rem;
-  transition: padding 0.9s cubic-bezier(0.65, 0, 0.25, 1);
-}
-.project-card.is-flat .project-card__media {
   padding: 3.2rem 0 3.2rem 3.2rem;
 }
 /* soft glow in the project's brand colour behind the window */
@@ -486,17 +420,14 @@
   transform: none;
 }
 
-/* ---------- details (front of the turning page) ---------- */
+/* ---------- details ---------- */
 .project-card__body {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   min-width: 0;
   padding: 3rem 3.2rem 2.8rem 3.6rem;
-}
-/* content above the card backdrop (zero specificity so fx/watermark keep their own) */
-:where(.project-card__body) > * {
-  position: relative;
-  z-index: 2;
 }
 
 .project-card__top {
@@ -699,39 +630,21 @@
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
-  /* no book on narrow screens: screenshot on top, details below */
-  .project-card,
-  .project-card.is-flat {
+  /* screenshot on top, details below; no cover */
+  .project-card__inner {
     grid-template-columns: 1fr;
-    perspective: none;
-  }
-  .project-card.is-flat .project-card__media {
-    padding: 3rem 3rem 2rem;
-  }
-  .project-card__left {
-    border-radius: var(--radius) var(--radius) 0 0;
-    border-right-width: 1.5px;
-    border-bottom-width: 0;
-  }
-  .project-card__page,
-  .project-card.is-open .project-card__page {
-    transform: none;
-    transition: none;
   }
   .project-card__cover,
-  .project-card__left::after,
-  .project-card__body::before,
-  .project-card__body::after {
+  .project-card__inner::after {
     display: none;
-  }
-  .project-card__body {
-    border-radius: 0 0 var(--radius) var(--radius);
-    border-left-width: 1.5px;
-    padding: 2.8rem;
   }
   .project-card__media {
     width: min(100%, 46rem);
-    padding: 3rem 3rem 2rem;
+    margin: 0 auto;
+    padding: 3rem 3rem 0;
+  }
+  .project-card__body {
+    padding: 2.8rem;
   }
 }
 @media (max-width: 640px) {
@@ -744,12 +657,8 @@
   .project-card {
     --radius: 20px;
   }
-  .project-card__media,
-  .project-card.is-flat .project-card__media {
-    padding: 2.4rem 2rem 1.6rem;
-  }
-  .project-card__body {
-    padding: 2.2rem 2rem;
+  .project-card__media {
+    padding: 2.4rem 2rem 0;
   }
   .project-card__body {
     padding: 2.2rem 2rem;
@@ -764,11 +673,11 @@
   .project-card__zoom {
     transition: none;
   }
-  .project-card__sheet {
+  .project-card__inner {
     animation: none;
   }
-  .project-card__page,
-  .project-card__body::after {
+  .project-card__cover,
+  .project-card__inner::after {
     transition: none;
   }
   .project-card:hover .project-card__shot::after {
