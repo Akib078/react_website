@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import "../certifications/certifications.css"; // shared full-size viewer styles
 import "./project.css";
 import CardFx from "../common/CardFx";
 import DotGrid from "../common/DotGrid";
@@ -11,7 +12,6 @@ import {
   SiPostman,
   SiGoogledocs,
   SiJavascript,
-  SiApachejmeter,
 } from "react-icons/si";
 import {
   TbChartHistogram,
@@ -19,7 +19,15 @@ import {
   TbSql,
   TbArrowUpRight,
   TbTerminal2,
+  TbZoomIn,
+  TbX,
 } from "react-icons/tb";
+
+import shotErp from "../pic/projects/falaq-erp.jpg";
+import shotStorefront from "../pic/projects/falaq-storefront.jpg";
+import shotOla from "../pic/projects/ola.jpg";
+import shotCoffee from "../pic/projects/maven-coffee.jpg";
+import shotBooker from "../pic/projects/restful-booker.jpg";
 
 import Aos from "aos";
 import "aos/dist/aos.css";
@@ -39,7 +47,6 @@ const T = {
   docs: { name: "Google Docs", Icon: SiGoogledocs, color: "#4285F4" },
   javascript: { name: "JavaScript", Icon: SiJavascript, color: "#F7DF1E" },
   newman: { name: "Newman", Icon: TbTerminal2, color: "#E6E6EA" },
-  jmeter: { name: "JMeter", Icon: SiApachejmeter, color: "#D22128" },
 };
 
 // Projects from Akib_Rahman_Resume.pdf (links taken from the resume)
@@ -57,7 +64,7 @@ const PROJECTS = [
     tools: ["Jira", "Confluence", "GitHub", "UAT"],
     icons: [T.confluence, T.jira, T.github, T.figma],
     link: "https://github.com/Akib078/Falaq_Food_Business_Analysis",
-    wide: true,
+    image: shotErp,
   },
   {
     title: "Falaq Food E-Commerce — Software Testing",
@@ -71,6 +78,7 @@ const PROJECTS = [
     tools: ["Selenium", "Java", "Jira", "Test Plan"],
     icons: [T.selenium, T.excel, T.jira, T.postman],
     link: "https://github.com/Akib078/Falaq_Food_Storefront_Testing/",
+    image: shotStorefront,
   },
   {
     title: "OLA — Growth & Business Analysis",
@@ -84,6 +92,7 @@ const PROJECTS = [
     tools: ["Power BI", "SQL", "Excel", "Power Query"],
     icons: [T.powerbi, T.excel, T.sql],
     link: "https://github.com/Akib078/OLA_Data_Analysis",
+    image: shotOla,
   },
   {
     title: "Maven Coffee Shop — Data Analysis",
@@ -97,7 +106,7 @@ const PROJECTS = [
     tools: ["Excel", "Power Query", "Pivot Tables"],
     icons: [T.excel, T.docs],
     link: "https://github.com/Akib078/Maven_Coffee_Analysis",
-    wide: true,
+    image: shotCoffee,
   },
   {
     title: "Restful Booker — REST API Testing & Automation",
@@ -112,20 +121,7 @@ const PROJECTS = [
     tools: ["REST API", "Postman", "JavaScript", "Newman"],
     icons: [T.postman, T.javascript, T.newman],
     link: "https://github.com/Akib078/Booking_API_Testing",
-    wide: true,
-  },
-  {
-    title: "Booking API — Performance & Load Testing",
-    category: "Performance Testing",
-    summary:
-      "Load-tested the same API in JMeter with different threads, ramp-up periods and loops to check its speed and stability under pressure.",
-    stats: [
-      { value: "5", label: "HTTP methods" },
-      { value: "Load", label: "& stress tests" },
-    ],
-    tools: ["JMeter", "Load", "Stress", "Listeners"],
-    icons: [T.jmeter],
-    link: "https://github.com/Akib078/Performance_Testing_Booking_API",
+    image: shotBooker,
   },
 ];
 
@@ -137,6 +133,79 @@ const trackSpotlight = (e) => {
 };
 
 const Project = () => {
+  const [open, setOpen] = useState(null); // screenshot shown full-size
+
+  // Close the full-size view with Escape, and stop the page scrolling behind it
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === "Escape" && setOpen(null);
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  // "Closed book" cards: the details page starts folded over the photo page, showing
+  // a cover. Once the whole card is on screen the cover swings open (CSS transition on
+  // .is-open). It closes again only when the card drops back below the screen, so
+  // scrolling down past it a second time replays the opening. After the page has
+  // finished turning, .is-flat settles the card back into the single-card layout.
+  useEffect(() => {
+    const cards = Array.from(document.querySelectorAll(".project-card"));
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const narrow = window.matchMedia("(max-width: 900px)");
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      cards.forEach((card) => {
+        if (reduce.matches || narrow.matches) {
+          card.classList.add("is-open", "is-flat", "is-merged");
+          return;
+        }
+        const r = card.getBoundingClientRect();
+        const fullyInView = r.top >= 0 && r.bottom <= vh;
+        const tallAndReached = r.height > vh * 0.9 && r.top <= vh * 0.1; // card taller than screen
+        if (fullyInView || tallAndReached) card.classList.add("is-open");
+        else if (r.top > vh) {
+          clearTimeout(card.mergeTimer);
+          card.classList.remove("is-open", "is-flat", "is-merged");
+        }
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    // page finished opening -> merge into one card
+    const onTurned = (e) => {
+      if (e.propertyName !== "transform" || !e.target.classList.contains("project-card__page")) return;
+      const card = e.target.closest(".project-card");
+      if (!card.classList.contains("is-open")) return;
+      card.classList.add("is-flat"); // one-card background fades in, columns resize
+      // once it has faded in, drop the two pages' own backgrounds so no seam shows
+      clearTimeout(card.mergeTimer);
+      card.mergeTimer = setTimeout(() => {
+        if (card.classList.contains("is-flat")) card.classList.add("is-merged");
+      }, 650);
+    };
+    cards.forEach((c) => c.addEventListener("transitionend", onTurned));
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cards.forEach((c) => c.removeEventListener("transitionend", onTurned));
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <section id="projects" className="projects">
       <DotGrid />
@@ -155,25 +224,55 @@ const Project = () => {
           </p>
         </header>
 
-        <div className="projects__grid">
+        <div className="projects__list">
           {PROJECTS.map((p, i) => (
             <article
               key={p.title}
-              className={`project-card${p.wide ? " project-card--wide" : ""}`}
+              className="project-card"
               style={{ "--brand": p.icons[0].color }}
               onMouseMove={trackSpotlight}
-              data-aos="fade-up"
-              data-aos-duration="900"
-              data-aos-delay={(i % 2) * 120}
             >
-              <CardFx seed={i + 2} count={7} />
-              <span className="project-card__spotlight" aria-hidden="true" />
-              {React.createElement(p.icons[0].Icon, {
-                className: "project-card__watermark",
-                "aria-hidden": true,
-              })}
+              {/* single-card background, faded in after the page has opened */}
+              <span className="project-card__flatbg" aria-hidden="true">
+                <CardFx seed={i + 2} count={7} />
+              </span>
 
-              <div className="project-card__body">
+              {/* left page: screenshot in a small tilted browser-window frame */}
+              <div className="project-card__left project-card__sheet">
+              <CardFx seed={i + 2} count={5} />
+              <span className="project-card__spotlight" aria-hidden="true" />
+              <div className="project-card__media">
+                <span className="project-card__glow" aria-hidden="true" />
+                <button
+                  type="button"
+                  className="project-card__frame"
+                  onClick={() => setOpen(p)}
+                  aria-label={`View the ${p.title} screenshot full size`}
+                >
+                  <span className="project-card__bar" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="project-card__shot">
+                    <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" />
+                  </span>
+                  <span className="project-card__zoom" aria-hidden="true">
+                    <TbZoomIn />
+                    View full size
+                  </span>
+                </button>
+              </div>
+              </div>
+
+              {/* right page: turns like a book page — details on the front, cover on the back */}
+              <div className="project-card__page">
+              <div className="project-card__body project-card__sheet">
+                <CardFx seed={i + 5} count={4} />
+                {React.createElement(p.icons[0].Icon, {
+                  className: "project-card__watermark",
+                  "aria-hidden": true,
+                })}
                 <div className="project-card__top">
                   <span className="project-card__category">
                     <span className="projects__dot" aria-hidden="true" />
@@ -222,6 +321,19 @@ const Project = () => {
                   </a>
                 </div>
               </div>
+
+              <div className="project-card__cover" aria-hidden="true">
+                {React.createElement(p.icons[0].Icon, { className: "project-card__cover-mark" })}
+                <span className="project-card__cover-num">{String(i + 1).padStart(2, "0")}</span>
+                <span className="project-card__cover-cat">{p.category}</span>
+                <span className="project-card__cover-title">{p.title}</span>
+                <span className="project-card__cover-icons">
+                  {p.icons.map(({ name, Icon, color }) => (
+                    <Icon key={name} style={{ color }} />
+                  ))}
+                </span>
+              </div>
+              </div>
             </article>
           ))}
         </div>
@@ -234,6 +346,31 @@ const Project = () => {
           </a>
         </div>
       </div>
+
+      {/* full-size viewer (styles shared with the certificate viewer) */}
+      {open && (
+        <div
+          className="cert-viewer"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${open.title} screenshot`}
+          onClick={() => setOpen(null)}
+        >
+          <button
+            type="button"
+            className="cert-viewer__close"
+            onClick={() => setOpen(null)}
+            aria-label="Close"
+            autoFocus
+          >
+            <TbX />
+          </button>
+          <figure className="cert-viewer__figure" onClick={(e) => e.stopPropagation()}>
+            <img src={open.image} alt={`${open.title} screenshot`} />
+            <figcaption>{open.title}</figcaption>
+          </figure>
+        </div>
+      )}
     </section>
   );
 };
