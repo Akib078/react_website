@@ -186,8 +186,9 @@
 .footer__social:hover {
   color: #fff;
   border-color: transparent;
-  background: linear-gradient(135deg, #6c63ff, #00d4ff);
-  box-shadow: 0 8px 22px rgba(108, 99, 255, 0.4), 0 0 26px rgba(108, 99, 255, 0.35);
+  background: var(--role);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--role) 40%, transparent),
+    0 0 26px color-mix(in srgb, var(--role) 35%, transparent);
   transform: translateY(-3px);
 }
 .footer__where {
@@ -226,7 +227,7 @@
   transition: transform 0.25s ease;
 }
 .footer__top-btn:hover {
-  color: var(--accent);
+  color: var(--role);
 }
 .footer__top-btn:hover svg {
   transform: translateY(-3px);
@@ -267,5 +268,22 @@
   .footer__social,
   .footer__top-btn svg {
     transition: none;
+  }
+}
+
+/* phones: the background name runs vertically down the right side */
+@media (max-width: 640px) {
+  .footer__bigname {
+    left: auto;
+    /* moved in from the edge, toward the middle */
+    right: 7vw;
+    /* flipped so it reads bottom-to-top */
+    transform: translateY(-50%) rotate(180deg);
+    writing-mode: vertical-rl;
+    /* font-size is set in Footer.jsx so the name runs the full footer height */
+    font-size: 26.5vw;
+    line-height: 0.82;
+    letter-spacing: -0.01em;
+    color: rgba(var(--ink-rgb), 0.05);
   }
 }

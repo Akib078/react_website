@@ -58,7 +58,7 @@
   color: var(--text);
 }
 .certs__title span {
-  color: var(--accent);
+  color: var(--role);
 }
 
 .certs__list {

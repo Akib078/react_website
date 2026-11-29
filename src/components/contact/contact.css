@@ -76,7 +76,7 @@
   color: var(--text);
 }
 .contact__title span {
-  background: linear-gradient(135deg, #6c63ff, #00d4ff);
+  background: linear-gradient(135deg, var(--role), color-mix(in srgb, var(--role) 70%, #fff));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -347,42 +347,246 @@ a.contact__value:focus-visible {
   pointer-events: none;
 }
 
-/* ---------- envelope + paper plane outline drawing (bottom-right of the form) ---------- */
-.contact__form > .mailfx {
+/* ---------- animation ---------- */
+/* entrance: box rises in, then details slide in and fields rise one by one */
+.contact__box {
+  position: relative;
+  opacity: 0;
+  translate: 0 4rem;
+  scale: 0.98;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.9s ease,
+    translate 1s cubic-bezier(0.22, 1, 0.36, 1), scale 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.contact__box.is-in {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+.contact__item,
+.contact__form > [style] {
+  opacity: 0;
+  transition: border-color 0.25s ease, background 0.25s ease, opacity 0.7s ease,
+    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.contact__item {
+  translate: -3rem 0;
+  transition-delay: 0s, 0s, calc(0.35s + var(--i) * 0.12s), calc(0.35s + var(--i) * 0.12s);
+}
+.contact__form > [style] {
+  translate: 0 2.4rem;
+  transition-delay: 0s, 0s, calc(0.45s + var(--i) * 0.12s), calc(0.45s + var(--i) * 0.12s);
+}
+.is-in .contact__item,
+.is-in .contact__form > [style] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* light beam running around the box border */
+@property --cbeam {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.contact__beam {
   position: absolute;
-  right: 1.2rem;
-  bottom: 1.4rem;
-  z-index: 2;
-  width: 190px;
-  height: auto;
-  overflow: visible; /* the plane pokes out past the form edge */
+  inset: -1px;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1.5px;
   pointer-events: none;
+  background: conic-gradient(
+    from var(--cbeam),
+    transparent 0 72%,
+    rgba(108, 99, 255, 0.9) 84%,
+    #00d4ff 90%,
+    transparent 96%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 1s ease 0.8s;
+  animation: contact__beam 9s linear infinite;
 }
-.contact__actions {
-  padding-right: 190px;
+.is-in .contact__beam {
+  opacity: 0.8;
 }
-.mailfx__trail,
-.mailfx__line,
-.mailfx__plane {
+@keyframes contact__beam {
+  to { --cbeam: 360deg; }
+}
+
+/* icons pop in, then send out a soft pulse ring now and then */
+.contact__icon {
+  position: relative;
+  scale: 0.4;
+  transition: transform 0.3s ease, scale 0.6s cubic-bezier(0.34, 1.6, 0.5, 1) calc(0.5s + var(--i) * 0.12s);
+}
+.is-in .contact__icon {
+  scale: 1;
+}
+.contact__icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 212, 255, 0.55);
+  opacity: 0;
+}
+.is-in .contact__icon::after {
+  animation: contact__ping 4.8s ease-out infinite;
+  animation-delay: calc(1.4s + var(--i) * 1.2s);
+}
+@keyframes contact__ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  25%, 100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* fields: label lights up and an accent line grows under the focused field */
+.field {
+  position: relative;
+}
+.field__label {
+  transition: color 0.25s ease, translate 0.25s ease;
+}
+.field:focus-within .field__label {
+  color: var(--accent);
+  translate: 0.4rem 0;
+}
+.field::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #6c63ff, #00d4ff);
+  transform: scaleX(0);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.field:focus-within::after {
+  transform: scaleX(1);
+}
+
+/* send button: a shine sweeps across it every few seconds; the plane flies off on send */
+.contact__submit {
+  position: relative;
+  overflow: hidden;
+}
+.contact__submit::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  animation: contact__shine 5s ease-in-out 2s infinite;
+}
+@keyframes contact__shine {
+  0%, 70% { left: -60%; }
+  100% { left: 130%; }
+}
+.contact__submit.is-flying svg {
+  animation: contact__fly 1.1s cubic-bezier(0.5, 0, 0.3, 1);
+}
+@keyframes contact__fly {
+  0% { transform: none; opacity: 1; }
+  45% { transform: translate(4rem, -3rem) rotate(-12deg); opacity: 0; }
+  46% { transform: translate(-3rem, 2rem); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* paper plane flying across the cards: the outer layer moves it left to right,
+   the inner layer moves it up and down, the plane tilts with its climb/dive */
+.contact__flight {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  translate: -10% 0;
+}
+.contact__flight-y {
+  position: absolute;
+  inset: 0;
+}
+.contact__plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8.1rem;
+  height: auto;
+  overflow: visible;
+  margin: -4.05rem 0 0 -4.05rem;
+  opacity: 0;
+}
+.contact__plane-body {
+  fill: color-mix(in srgb, var(--role) 18%, transparent);
+  stroke: var(--role);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.contact__plane-fold {
   fill: none;
+  stroke: var(--role);
+  stroke-width: 1.1;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.mailfx__trail {
-  stroke: rgba(0, 194, 238, 0.14);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 6;
+/* dotted trail left behind the plane; each dot fades away */
+.contact__trail {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
 }
-.mailfx__line {
-  stroke: rgba(0, 194, 238, 0.2);
-  stroke-width: 2;
+.contact__trail i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--role);
+  animation: contact__trail-fade 2.2s ease-in forwards;
 }
-.mailfx__line--soft {
-  stroke: rgba(0, 194, 238, 0.18);
+@keyframes contact__trail-fade {
+  0% { opacity: 0.75; scale: 1; }
+  100% { opacity: 0; scale: 0.4; }
 }
-.mailfx__plane {
-  stroke: rgba(0, 194, 238, 0.25);
-  stroke-width: 0.95; /* drawn at 2.4x, so this shows as ~2px */
+.is-in .contact__flight {
+  animation: contact__fly-x 16s linear 2.4s infinite;
+}
+.is-in .contact__flight-y {
+  animation: contact__fly-y 16s ease-in-out 2.4s infinite;
+}
+.is-in .contact__plane {
+  animation: contact__fly-tilt 16s ease-in-out 2.4s infinite;
+}
+/* round trip: flies left to right, short pause, then turns and flies back right to left */
+@keyframes contact__fly-x {
+  0% { translate: -6% 0; }
+  44%, 50% { translate: 106% 0; }
+  94%, 100% { translate: -6% 0; }
+}
+@keyframes contact__fly-y {
+  0% { translate: 0 18%; }
+  13% { translate: 0 52%; }
+  26% { translate: 0 30%; }
+  44%, 50% { translate: 0 62%; }
+  64% { translate: 0 35%; }
+  80% { translate: 0 55%; }
+  94%, 100% { translate: 0 18%; }
+}
+/* fade in/out at each edge; the heading (rotate) is set in Contact.jsx from the
+   direction of travel, so the nose always follows the flight path */
+@keyframes contact__fly-tilt {
+  0% { opacity: 0; }
+  3%, 41% { opacity: 1; }
+  44%, 50% { opacity: 0; }
+  53%, 91% { opacity: 1; }
+  94%, 100% { opacity: 0; }
 }
 
 /* ---------- responsive ---------- */
@@ -415,19 +619,29 @@ a.contact__value:focus-visible {
   .contact__info {
     padding: 1.6rem;
   }
-  .contact__form > .mailfx {
-    width: 120px;
-    right: 0.6rem;
-    bottom: 1rem;
-  }
-  .contact__actions {
-    padding-right: 110px;
-  }
   .contact__note {
     min-width: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .contact__box,
+  .contact__item,
+  .contact__form > [style],
+  .contact__icon {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    transition: none;
+  }
+  .contact__beam,
+  .contact__icon::after,
+  .contact__submit::before {
+    animation: none !important;
+  }
+  .contact__flight,
+  .contact__trail {
+    display: none;
+  }
   .contact__fx::before,
   .contact__fx::after {
     animation: none;

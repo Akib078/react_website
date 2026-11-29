@@ -60,7 +60,7 @@
   margin-bottom: 1.6rem;
 }
 .projects__title span {
-  color: var(--accent);
+  color: var(--role);
 }
 .projects__summary {
   font-size: 1.6rem;

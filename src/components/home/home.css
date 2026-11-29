@@ -100,6 +100,30 @@
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: home__spin 10s linear infinite;
 }
+/* second ring in the role pink: sits just outside the violet ring, spins the other way */
+.home__ring-pink {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--ring-angle),
+    transparent 0 40%,
+    color-mix(in srgb, var(--role) 0%, transparent) 40%,
+    var(--role) 70%,
+    transparent 72% 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: home__spin 14s linear infinite reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home__ring-pink {
+    animation: none;
+  }
+}
 /* dark vignette over the photo edges */
 .home__photo-wrap::after {
   content: "";
@@ -309,10 +333,11 @@ html[data-theme="light"] .home__photo-wrap::after {
   color: var(--text);
 }
 .home__button--ghost:hover {
-  background: rgba(108, 99, 255, 0.1);
-  border-color: rgba(108, 99, 255, 0.7);
-  color: var(--heading);
-  box-shadow: 0 0 30px rgba(108, 99, 255, 0.3), inset 0 0 18px rgba(108, 99, 255, 0.08);
+  background: color-mix(in srgb, var(--role) 10%, transparent);
+  border-color: var(--role);
+  color: var(--role);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--role) 30%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--role) 8%, transparent);
 }
 .home__button:focus-visible {
   outline: 2px solid #6c63ff;

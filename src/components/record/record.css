@@ -62,7 +62,7 @@
   margin-bottom: 1.6rem;
 }
 .about__title span {
-  color: var(--accent);
+  color: var(--role);
 }
 .about__summary {
   font-size: 1.6rem;
@@ -394,6 +394,21 @@
 .edu__card {
   padding: 2.6rem 2.4rem 2.4rem;
   overflow: hidden;
+  /* rises in once it is in view (staggered); kept separate from the hover lift */
+  opacity: 0;
+  translate: 0 4rem;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease,
+    opacity 0.8s ease calc(var(--i) * 0.12s), translate 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 0.12s);
+}
+.edu__card.is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edu__card {
+    opacity: 1;
+    translate: none;
+  }
 }
 /* soft aurora glow drifting slowly in the card background */
 .edu__aurora {
@@ -466,10 +481,159 @@ html[data-theme="light"] .edu__aurora {
   background: rgba(108, 99, 255, 0.12);
   border: 1px solid rgba(108, 99, 255, 0.35);
 }
-.edu__grade span {
+.edu__grade b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.edu__grade .edu__out {
   font-size: 1.25rem;
   font-weight: 500;
   color: var(--muted-2);
+}
+
+/* grade row: pill on the left, progress ring on the right */
+.edu__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+.edu__ring {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 5.6rem;
+  height: 5.6rem;
+  color: var(--accent);
+  font-size: 1.7rem;
+}
+.edu__ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.edu__ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+.edu__ring-track {
+  stroke: rgba(var(--ink-rgb), 0.08);
+}
+.edu__ring-fill {
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 4px rgba(0, 212, 255, 0.45));
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i) * 0.15s);
+}
+.edu__card.is-in .edu__ring-fill {
+  stroke-dashoffset: calc(100 - var(--p) * 100);
+}
+.edu__ring .fa {
+  transform: scale(0.6);
+  opacity: 0;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+  transition-delay: calc(var(--i) * 0.15s + 1s);
+}
+.edu__card.is-in .edu__ring .fa {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* light beam that keeps travelling around the card border */
+@property --beam {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.edu__beam {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--beam),
+    transparent 0 72%,
+    rgba(108, 99, 255, 0.2) 80%,
+    rgba(0, 212, 255, 0.95) 92%,
+    rgba(255, 255, 255, 0.95) 95%,
+    transparent 97%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: edu-beam 7s linear infinite;
+  animation-delay: calc(var(--i) * -2.3s);
+}
+@keyframes edu-beam {
+  to {
+    --beam: 360deg;
+  }
+}
+
+/* soft spotlight that follows the mouse */
+.edu__spot {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(108, 99, 255, 0.2), transparent 65%);
+  transition: opacity 0.35s ease;
+}
+.edu__card:hover .edu__spot {
+  opacity: 1;
+}
+
+/* faint study symbols floating up through the card */
+.edu__glyphs {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.edu__glyphs i {
+  position: absolute;
+  bottom: -3rem;
+  font-style: normal;
+  font-weight: 600;
+  font-family: "Poppins", serif;
+  color: rgba(140, 150, 255, 0.9);
+  opacity: 0;
+  animation: edu-glyph var(--dur) linear infinite;
+  animation-delay: var(--delay);
+  will-change: transform, opacity;
+}
+.edu__glyphs i:nth-child(even) {
+  color: rgba(0, 212, 255, 0.85);
+}
+html[data-theme="light"] .edu__glyphs i {
+  color: rgba(90, 80, 220, 0.9);
+}
+@keyframes edu-glyph {
+  0% { transform: translate(0, 0) rotate(-8deg); opacity: 0; }
+  15% { opacity: 0.22; }
+  50% { transform: translate(-1.2rem, -12rem) rotate(6deg); }
+  80% { opacity: 0.16; }
+  100% { transform: translate(0.6rem, -24rem) rotate(-4deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edu__beam,
+  .edu__glyphs {
+    display: none;
+  }
+  .edu__ring-fill,
+  .edu__ring .fa {
+    transition: none;
+  }
 }
 
 /* ---------- responsive ---------- */
@@ -493,10 +657,10 @@ html[data-theme="light"] .edu__aurora {
     border-bottom: 1px solid rgba(var(--ink-rgb), 0.08);
   }
   .xp-story__eyebrow {
-    display: none;
+    font-size: 1.3rem;
   }
   .xp-story__title {
-    margin-top: 0;
+    margin-top: 0.6rem;
     font-size: 2.56rem;
   }
   .xp-year {

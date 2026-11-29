@@ -25,6 +25,8 @@ const Home = () => {
               <span key={n} className={`home__bubble home__bubble--${n}`} />
             ))}
           </span>
+          {/* second ring in the role pink, just outside the violet one, spinning the other way */}
+          <span className="home__ring-pink" aria-hidden="true" />
           <div className="home__photo-frame">
             <img
               className="home__photo"

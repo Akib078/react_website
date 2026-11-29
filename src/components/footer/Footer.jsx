@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import "./footer.css";
 import {
   TbBrandLinkedin,
@@ -35,12 +35,36 @@ const SOCIALS = [
 
 const Footer = () => {
   const toTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const footRef = useRef(null);
+  const nameRef = useRef(null);
+
+  // Phones: the vertical background name is sized to run the full height of the footer.
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 640px)");
+    const fit = () => {
+      const el = nameRef.current;
+      el.style.fontSize = "";
+      if (!phone.matches) return;
+      el.style.fontSize = "100px";
+      const len = el.getBoundingClientRect().height;
+      el.style.fontSize = `${(100 * footRef.current.clientHeight) / len}px`;
+    };
+    fit();
+    document.fonts && document.fonts.ready.then(fit); // re-fit once the heavy font has loaded
+    const ro = new ResizeObserver(fit);
+    ro.observe(footRef.current);
+    phone.addEventListener("change", fit);
+    return () => {
+      ro.disconnect();
+      phone.removeEventListener("change", fit);
+    };
+  }, []);
 
   return (
-    <footer className="footer">
+    <footer className="footer" ref={footRef}>
       <div className="footer__line" aria-hidden="true" />
       {/* big faint name behind the footer content */}
-      <div className="footer__bigname" aria-hidden="true">AKIB RAHMAN</div>
+      <div className="footer__bigname" ref={nameRef} aria-hidden="true">AKIB RAHMAN</div>
       <div className="footer__inner">
         <div className="footer__top">
           <div className="footer__brand">

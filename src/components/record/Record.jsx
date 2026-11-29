@@ -2,18 +2,10 @@ import React, { useEffect, useRef, useState } from "react";
 import "./record.css";
 import CardFx from "../common/CardFx";
 import DotGrid from "../common/DotGrid";
-import Fireworks from "../common/Fireworks";
+import EduCard from "./EduCard";
 import Aos from "aos";
 import "aos/dist/aos.css";
 Aos.init();
-
-// Twinkling stars in each education card: x %, y %, size px, colour, delay s
-// Firework bursts on the right side of each Education card: [x %, y %, radius px, tone, delay s]
-const EDU_FIREWORKS = [
-  [[84, 26, 30, "v", 0], [68, 70, 22, "c", -1.4], [93, 78, 18, "p", -2.8]],
-  [[88, 30, 26, "c", -0.7], [70, 76, 20, "p", -2.1], [92, 72, 16, "v", -3.5]],
-  [[82, 24, 28, "p", -1.1], [72, 72, 20, "v", -2.5], [94, 66, 18, "c", -3.9]],
-];
 
 // Content taken from Akib_Rahman_Resume.pdf
 const EXPERIENCE = [
@@ -218,27 +210,7 @@ const Record = () => {
         </h3>
         <div className="edu">
           {EDUCATION.map((e, i) => (
-            <article
-              className="about-card edu__card"
-              key={e.degree}
-              data-aos="fade-up"
-              data-aos-duration="900"
-              data-aos-delay={i * 120}
-            >
-              <span className="edu__aurora" aria-hidden="true" />
-              <Fireworks list={EDU_FIREWORKS[i % EDU_FIREWORKS.length]} />
-              <div className="about-card__body">
-              <span className="edu__date">
-                <span className="dot" aria-hidden="true" />
-                {e.date}
-              </span>
-              <h4 className="edu__degree">{e.degree}</h4>
-              <p className="edu__school">{e.school}</p>
-              <p className="edu__grade">
-                {e.grade} <span>{e.outOf}</span>
-              </p>
-              </div>
-            </article>
+            <EduCard e={e} i={i} key={e.degree} />
           ))}
         </div>
       </div>

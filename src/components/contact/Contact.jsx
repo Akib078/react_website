@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./contact.css";
 import {
   TbMail,
@@ -40,6 +40,86 @@ const EMPTY = { name: "", email: "", subject: "", message: "" };
 const Contact = () => {
   const [form, setForm] = useState(EMPTY);
   const [sent, setSent] = useState(false);
+  const [flying, setFlying] = useState(false);
+  const boxRef = useRef(null);
+
+  // Reveal the box (beam, staggered details and fields, drawing) once it is on screen.
+  // The class is set directly so React re-renders never remove it.
+  useEffect(() => {
+    const box = boxRef.current;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          box.classList.add("is-in");
+          io.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    io.observe(box);
+    return () => io.disconnect();
+  }, []);
+
+  // Dotted trail: while the plane is on screen, drop an evenly spaced dot behind its tail
+  // every few pixels. Each dot fades out by itself (CSS) and is then removed.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = boxRef.current;
+    const plane = box.querySelector(".contact__plane");
+    const trail = box.querySelector(".contact__trail");
+    const GAP = 16; // px between dots
+    let raf = 0;
+    let prev = null; // plane centre last frame
+    let lastDot = null; // where the last dot was placed
+    let angle = null; // current heading of the plane, degrees
+
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const b = box.getBoundingClientRect();
+      const r = plane.getBoundingClientRect();
+      const x = r.left + r.width / 2 - b.left;
+      const y = r.top + r.height / 2 - b.top;
+      const shown = parseFloat(getComputedStyle(plane).opacity) > 0.6;
+      if (shown && prev) {
+        const dx = x - prev.x;
+        const dy = y - prev.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0.05 && d < 80) {
+          // point the nose along the direction of travel (smoothed, shortest turn)
+          const target = (Math.atan2(dy, dx) * 180) / Math.PI;
+          angle = angle == null ? target : angle + ((((target - angle) % 360) + 540) % 360 - 180) * 0.15;
+          plane.style.rotate = `${angle.toFixed(1)}deg`;
+          const back = parseFloat(getComputedStyle(plane).width) * 0.42; // centre -> tail
+          const tx = x - (dx / d) * back;
+          const ty = y - (dy / d) * back;
+          if (!lastDot || Math.hypot(tx - lastDot.x, ty - lastDot.y) >= GAP) {
+            const dot = document.createElement("i");
+            dot.style.left = `${tx}px`;
+            dot.style.top = `${ty}px`;
+            dot.addEventListener("animationend", () => dot.remove());
+            trail.appendChild(dot);
+            lastDot = { x: tx, y: ty };
+          }
+        }
+      }
+      if (!shown) {
+        lastDot = null;
+        angle = null;
+      }
+      prev = { x, y };
+    };
+    // only run while the box is on screen
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf);
+      prev = null;
+      if (entry.isIntersecting) raf = requestAnimationFrame(tick);
+    });
+    io.observe(box);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   const update = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -50,6 +130,8 @@ const Contact = () => {
     const body = `${form.message.trim()}\n\n— ${form.name.trim()} (${form.email.trim()})`;
     window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSent(true);
+    setFlying(true);
+    setTimeout(() => setFlying(false), 1100);
   };
 
   return (
@@ -70,12 +152,23 @@ const Contact = () => {
           </p>
         </header>
 
-        <div className="contact__box">
+        <div className="contact__box" ref={boxRef}>
+          <span className="contact__beam" aria-hidden="true" />
+          <span className="contact__trail" aria-hidden="true" />
+          {/* paper plane that flies across the cards now and then */}
+          <span className="contact__flight" aria-hidden="true">
+            <span className="contact__flight-y">
+              <svg className="contact__plane" viewBox="0 0 26 24">
+                <path className="contact__plane-body" d="M25 12 L1 2 L6 12 L1 22 Z" />
+                <path className="contact__plane-fold" d="M25 12 L6 12 L4 17" />
+              </svg>
+            </span>
+          </span>
           {/* left: details */}
-          <aside className="contact__info" data-aos="fade-right" data-aos-duration="2200">
+          <aside className="contact__info">
             <ul className="contact__list">
               {DETAILS.map(({ Icon, label, value, href }, i) => (
-                <li key={label} className="contact__item">
+                <li key={label} className="contact__item" style={{ "--i": i }}>
                   <span className="contact__item-fx" aria-hidden="true">
                     <Sparkles list={CARD_SPARKLES[i]} />
                   </span>
@@ -101,38 +194,12 @@ const Contact = () => {
           <form
             className="contact__form"
             onSubmit={submit}
-            data-aos="fade-left"
-            data-aos-duration="2200"
           >
             {/* soft decorative background: ripple lines, drifting glow, twinkling sparkles */}
             <span className="contact__fx" aria-hidden="true">
               <Sparkles list={FORM_SPARKLES} />
             </span>
-
-            {/* outline drawing: envelope + letter, dashed trail looping up to a paper plane
-                that sits half outside the form */}
-            <svg className="mailfx" viewBox="0 0 220 150" aria-hidden="true" focusable="false">
-              <path
-                className="mailfx__trail"
-                d="M62 100 C14 96 12 30 62 26 C104 22 120 62 156 54 C174 50 186 48 198 47"
-              />
-
-              {/* letter: only the part above the envelope opening is drawn */}
-              <path className="mailfx__line" d="M56 92 V54 H120 V92" />
-              <line className="mailfx__line mailfx__line--soft" x1="66" y1="64" x2="110" y2="64" />
-              <line className="mailfx__line mailfx__line--soft" x1="66" y1="72" x2="104" y2="72" />
-              <line className="mailfx__line mailfx__line--soft" x1="66" y1="80" x2="98" y2="80" />
-
-              {/* envelope: open top so it does not cross the letter */}
-              <path className="mailfx__line" d="M56 88 H44 V142 H132 V88 H120" />
-              <path className="mailfx__line" d="M44 92 L80 116 M132 92 L96 116 M44 142 L88 110 L132 142" />
-
-              {/* paper plane: symmetric wings, sits half outside the form */}
-              <g transform="translate(196 46) rotate(-14) scale(2.4)">
-                <path className="mailfx__plane" d="M32 0 L0 -12 L8 0 L0 12 Z M32 0 L8 0" />
-              </g>
-            </svg>
-            <div className="contact__row">
+            <div className="contact__row" style={{ "--i": 0 }}>
               <label className="field">
                 <span className="field__label">Your name</span>
                 <input
@@ -160,7 +227,7 @@ const Contact = () => {
                 />
               </label>
             </div>
-            <label className="field">
+            <label className="field" style={{ "--i": 1 }}>
               <span className="field__label">Subject</span>
               <input
                 className="field__input"
@@ -171,7 +238,7 @@ const Contact = () => {
                 onChange={update}
               />
             </label>
-            <label className="field">
+            <label className="field" style={{ "--i": 2 }}>
               <span className="field__label">Message</span>
               <textarea
                 className="field__input field__input--area"
@@ -184,8 +251,8 @@ const Contact = () => {
               />
             </label>
 
-            <div className="contact__actions">
-              <button type="submit" className="contact__submit">
+            <div className="contact__actions" style={{ "--i": 3 }}>
+              <button type="submit" className={`contact__submit${flying ? " is-flying" : ""}`}>
                 Send message <TbSend aria-hidden="true" />
               </button>
               <p className="contact__note" role="status">
