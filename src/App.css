@@ -1,5 +1,7 @@
 /*=============== GOOGLE FONTS ===============*/
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap");
+/* Onest: used by the "My story" year block in Experience */
+@import url("https://fonts.googleapis.com/css2?family=Onest:wght@500;700&display=swap");
 
 /*=============== VARIABLES CSS ===============*/
 :root {

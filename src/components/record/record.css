@@ -126,20 +126,114 @@
   z-index: 2;
 }
 
-/* ---------- experience timeline ---------- */
+/* ---------- experience: pinned rolling year + timeline ---------- */
+.xp-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 5.6rem;
+  align-items: start;
+  margin: 0 0 8rem;
+}
+/* a screen-tall column pinned to the screen; the year sits in its vertical middle
+   while the cards scroll past */
+.xp-wrap__year {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+/* "My story" label + "Let's go back in time." (Onest, sizes from the reference) */
+.xp-wrap__year {
+  font-family: "Onest", "Poppins", ui-sans-serif, system-ui, sans-serif;
+}
+.xp-story__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: rgba(var(--ink-rgb), 0.7);
+}
+.xp-story__eyebrow::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 9999px;
+  background: rgba(var(--ink-rgb), 0.5);
+}
+.xp-story__title {
+  margin: 0.96rem 0 0;
+  font-family: inherit;
+  font-size: 3.84rem;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--text);
+}
+@media (min-width: 1024px) {
+  .xp-story__title {
+    /* reference is 54px; scaled to keep it on one line in this narrower column */
+    font-size: clamp(3.84rem, 3.6vw, 5.2rem);
+    white-space: nowrap;
+  }
+}
+
+.xp-year {
+  display: flex;
+  margin: 2.4rem 0 0 -0.04em;
+  font-size: clamp(8.8rem, 11.5vw, 18.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+/* each digit is a window one digit tall over a 0–9 column */
+.xp-year__digit {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+  padding-right: 0.02em;
+}
+.xp-year__col {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d, 0) * -1em));
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.2, 1);
+}
+.xp-year__digit:nth-child(2) .xp-year__col {
+  transition-delay: 0.04s;
+}
+.xp-year__digit:nth-child(3) .xp-year__col {
+  transition-delay: 0.08s;
+}
+.xp-year__digit:nth-child(4) .xp-year__col {
+  transition-delay: 0.12s;
+}
+.xp-year__col i {
+  display: block;
+  height: 1em;
+  font-style: normal;
+  text-align: center;
+}
+
 .xp {
   position: relative;
   list-style: none;
-  margin: 0 0 8rem;
-  padding: 0 0 0 4.2rem;
+  margin: 0;
+  padding: 24vh 0 4vh 4.2rem; /* first card starts below the year, like the reference */
 }
 .xp::before {
   /* the vertical line */
   content: "";
   position: absolute;
   left: 1.1rem;
-  top: 1rem;
-  bottom: 1rem;
+  top: calc(24vh + 1rem);
+  bottom: calc(4vh + 1rem);
   width: 2px;
   background: linear-gradient(180deg, var(--accent), rgba(108, 99, 255, 0.08));
   border-radius: 2px;
@@ -147,6 +241,11 @@
 .xp__item {
   position: relative;
   list-style: none;
+  opacity: 0.52; /* cards not in focus are dimmed */
+  transition: opacity 0.45s ease;
+}
+.xp__item.is-on {
+  opacity: 1;
 }
 .xp__item + .xp__item {
   margin-top: 2.4rem;
@@ -378,6 +477,40 @@ html[data-theme="light"] .edu__aurora {
   .edu {
     grid-template-columns: 1fr 1fr;
   }
+  /* phones/tablets: year pinned to the top of the screen, cards scroll beneath it */
+  .xp-wrap {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+  .xp-wrap__year {
+    top: 0;
+    z-index: 5;
+    height: auto;
+    margin: 0 calc(-1 * clamp(1.6rem, 5vw, 6rem));
+    /* room at the top for the navbar pill, which floats over this bar */
+    padding: 7.2rem clamp(1.6rem, 5vw, 6rem) 1.4rem;
+    background: var(--bg);
+    border-bottom: 1px solid rgba(var(--ink-rgb), 0.08);
+  }
+  .xp-story__eyebrow {
+    display: none;
+  }
+  .xp-story__title {
+    margin-top: 0;
+    font-size: 2.56rem;
+  }
+  .xp-year {
+    margin-top: 0.56rem;
+    font-size: clamp(5.4rem, 17vw, 7.2rem);
+  }
+  .xp {
+    padding-top: 1rem;
+    padding-bottom: 6vh;
+  }
+  .xp::before {
+    top: 2rem;
+    bottom: calc(6vh + 1rem);
+  }
 }
 @media (max-width: 640px) {
   .about {
@@ -385,6 +518,10 @@ html[data-theme="light"] .edu__aurora {
   }
   .about__head {
     margin-bottom: 4.5rem;
+  }
+  .xp-wrap__year {
+    margin: 0 -1.6rem;
+    padding: 7.2rem 1.6rem 1.2rem;
   }
   .xp {
     padding-left: 3.2rem;
@@ -411,8 +548,12 @@ html[data-theme="light"] .edu__aurora {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-card {
+  .about-card,
+  .xp-year__col {
     transition: none;
+  }
+  .xp__item {
+    opacity: 1;
   }
   .pill__pulse {
     animation: none;

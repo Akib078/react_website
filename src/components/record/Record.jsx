@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./record.css";
 import CardFx from "../common/CardFx";
 import DotGrid from "../common/DotGrid";
@@ -22,6 +22,7 @@ const EXPERIENCE = [
     org: "Tenels | Falaq Food",
     place: "Dhaka",
     date: "Jun 2026 – Present",
+    year: 2026, // shown in the big rolling year while this card is on screen
     current: true,
     points: [
       ["Joined daily Scrum and business analysis meetings with client teams, defined ", "60+", " backlog items and tracked priority-based releases."],
@@ -35,6 +36,7 @@ const EXPERIENCE = [
     org: "First4Freelancers (MNC)",
     place: "Dhaka",
     date: "Dec 2024 – Mar 2026",
+    year: 2025,
     points: [
       ["Analysed and maintained documents for ", "250+", " client files, meeting internal audit standards with high accuracy."],
       ["Managed and validated data & files in Excel, Google Sheets and Zoho to ensure data integrity and regulatory compliance."],
@@ -46,6 +48,7 @@ const EXPERIENCE = [
     org: "A1QA",
     place: "Remote",
     date: "May 2024 – Aug 2024",
+    year: 2024,
     points: [
       ["Applied software testing techniques under the supervision of experienced QA mentors."],
       ["Prepared test plans, test scenarios and detailed bug reports in Jira."],
@@ -58,6 +61,7 @@ const EXPERIENCE = [
     org: "BRAC University Business Club (BizBee)",
     place: "Extracurricular",
     date: "May 2022 – Aug 2023",
+    year: 2022,
     points: [["Managed the IT team and supported cross-functional teams to organise events & projects."]],
     tools: ["Leadership", "Event Ops"],
   },
@@ -94,7 +98,54 @@ const Point = ({ parts }) => (
   </li>
 );
 
+// Big year where each digit is a 0–9 column that rolls to the new digit
+const RollingYear = ({ year }) => (
+  <div className="xp-year" aria-hidden="true">
+    {String(year)
+      .split("")
+      .map((d, i) => (
+        <span className="xp-year__digit" key={i}>
+          <span className="xp-year__col" style={{ "--d": d }}>
+            {"0123456789".split("").map((n) => (
+              <i key={n}>{n}</i>
+            ))}
+          </span>
+        </span>
+      ))}
+  </div>
+);
+
 const Record = () => {
+  const [active, setActive] = useState(0); // experience card currently in focus
+  const listRef = useRef(null);
+
+  // The card at the middle of the screen is active and sets the year: the last card
+  // whose top has passed the middle of the screen (the first card until then).
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const items = listRef.current ? Array.from(listRef.current.children) : [];
+      const line = window.innerHeight * 0.5;
+      let idx = 0;
+      items.forEach((el, i) => {
+        if (el.getBoundingClientRect().top < line) idx = i;
+      });
+      setActive(idx);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <section id="about" className="about">
       <DotGrid />
@@ -115,9 +166,16 @@ const Record = () => {
         <h3 className="about__group">
           <i className="fa fa-briefcase" aria-hidden="true" /> Work Experience
         </h3>
-        <ol className="xp">
+        <div className="xp-wrap">
+        {/* pinned year on the left (top on phones) that rolls to the card in focus */}
+        <div className="xp-wrap__year">
+          <p className="xp-story__eyebrow">My story</p>
+          <h3 className="xp-story__title">Let's go back in time.</h3>
+          <RollingYear year={EXPERIENCE[active].year} />
+        </div>
+        <ol className="xp" ref={listRef}>
           {EXPERIENCE.map((job, idx) => (
-            <li className="xp__item" key={job.role} data-aos="fade-up" data-aos-duration="900">
+            <li className={`xp__item${idx === active ? " is-on" : ""}`} key={job.role}>
               <span className={`xp__dot${job.current ? " xp__dot--live" : ""}`} aria-hidden="true" />
               <article className="about-card xp__card">
                 <CardFx seed={idx} count={10} />
@@ -152,6 +210,7 @@ const Record = () => {
             </li>
           ))}
         </ol>
+        </div>
 
         {/* ---------- Education cards ---------- */}
         <h3 className="about__group">

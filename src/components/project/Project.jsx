@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "../certifications/certifications.css"; // shared full-size viewer styles
 import "./project.css";
-import CardFx from "../common/CardFx";
+import WaterBubbles from "../common/WaterBubbles";
 import DotGrid from "../common/DotGrid";
 import {
   SiJira,
@@ -148,10 +148,13 @@ const Project = () => {
     };
   }, [open]);
 
-  // Book-cover cards: a cover lies over each card and swings open from the left edge
-  // once the whole card is on screen (CSS transition on .is-open). The card itself never
-  // changes. The cover closes again only when the card drops back below the screen, so
-  // scrolling down past it a second time replays the opening.
+  // "Closed book" cards: the details page starts folded over the photo page, showing
+  // a cover. Once the whole card is on screen the cover swings open (CSS transition on
+  // .is-open). It closes again only when the card drops back below the screen, so
+  // scrolling down past it a second time replays the opening. Once open, the card stays
+  // as two pages side by side (photo left, details right) with no further changes.
+  // On phones (≤900px) the book is stacked and folds top-to-bottom instead; there the
+  // closed book is only the top (photo) page, so that page being on screen triggers it.
   useEffect(() => {
     const cards = Array.from(document.querySelectorAll(".project-card"));
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -162,13 +165,14 @@ const Project = () => {
       raf = 0;
       const vh = window.innerHeight;
       cards.forEach((card) => {
-        if (reduce.matches || narrow.matches) {
+        if (reduce.matches) {
           card.classList.add("is-open");
           return;
         }
         const r = card.getBoundingClientRect();
-        const fullyInView = r.top >= 0 && r.bottom <= vh;
-        const tallAndReached = r.height > vh * 0.9 && r.top <= vh * 0.1; // card taller than screen
+        const book = narrow.matches ? card.querySelector(".project-card__left").getBoundingClientRect() : r;
+        const fullyInView = book.top >= 0 && book.bottom <= vh;
+        const tallAndReached = book.height > vh * 0.9 && book.top <= vh * 0.1; // taller than screen
         if (fullyInView || tallAndReached) card.classList.add("is-open");
         else if (r.top > vh) card.classList.remove("is-open");
       });
@@ -213,102 +217,102 @@ const Project = () => {
               style={{ "--brand": p.icons[0].color }}
               onMouseMove={trackSpotlight}
             >
-              {/* the card itself: one piece, screenshot left + details right */}
-              <div className="project-card__inner">
-                <CardFx seed={i + 2} count={7} />
-                <span className="project-card__spotlight" aria-hidden="true" />
+              {/* left page: screenshot in a small tilted browser-window frame */}
+              <div className="project-card__left project-card__sheet">
+              <WaterBubbles seed={i + 2} count={10} />
+              <span className="project-card__spotlight" aria-hidden="true" />
+              <div className="project-card__media">
+                <span className="project-card__glow" aria-hidden="true" />
+                <button
+                  type="button"
+                  className="project-card__frame"
+                  onClick={() => setOpen(p)}
+                  aria-label={`View the ${p.title} screenshot full size`}
+                >
+                  <span className="project-card__bar" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="project-card__shot">
+                    <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" />
+                  </span>
+                  <span className="project-card__zoom" aria-hidden="true">
+                    <TbZoomIn />
+                    View full size
+                  </span>
+                </button>
+              </div>
+              </div>
+
+              {/* right page: turns like a book page — details on the front, cover on the back */}
+              <div className="project-card__page">
+              <div className="project-card__body project-card__sheet">
+                <WaterBubbles seed={i + 7} count={10} />
                 {React.createElement(p.icons[0].Icon, {
                   className: "project-card__watermark",
                   "aria-hidden": true,
                 })}
-
-                <div className="project-card__media">
-                  <span className="project-card__glow" aria-hidden="true" />
-                  <button
-                    type="button"
-                    className="project-card__frame"
-                    onClick={() => setOpen(p)}
-                    aria-label={`View the ${p.title} screenshot full size`}
-                  >
-                    <span className="project-card__bar" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span className="project-card__shot">
-                      <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" />
-                    </span>
-                    <span className="project-card__zoom" aria-hidden="true">
-                      <TbZoomIn />
-                      View full size
-                    </span>
-                  </button>
+                <div className="project-card__top">
+                  <span className="project-card__category">
+                    <span className="projects__dot" aria-hidden="true" />
+                    {p.category}
+                  </span>
+                  <span className="project-card__num">{String(i + 1).padStart(2, "0")}</span>
                 </div>
 
-                <div className="project-card__body">
-                  <div className="project-card__top">
-                    <span className="project-card__category">
-                      <span className="projects__dot" aria-hidden="true" />
-                      {p.category}
-                    </span>
-                    <span className="project-card__num">{String(i + 1).padStart(2, "0")}</span>
-                  </div>
+                <ul className="project-card__icons" aria-label="Tools used">
+                  {p.icons.map(({ name, Icon, color }) => (
+                    <li key={name} className="project-card__icon" title={name} style={{ color }}>
+                      <Icon aria-hidden="true" />
+                      <span className="project-card__icon-name">{name}</span>
+                    </li>
+                  ))}
+                </ul>
 
-                  <ul className="project-card__icons" aria-label="Tools used">
-                    {p.icons.map(({ name, Icon, color }) => (
-                      <li key={name} className="project-card__icon" title={name} style={{ color }}>
-                        <Icon aria-hidden="true" />
-                        <span className="project-card__icon-name">{name}</span>
-                      </li>
+                <h3 className="project-card__title">{p.title}</h3>
+                <p className="project-card__summary">{p.summary}</p>
+
+                <dl className="project-card__stats">
+                  {p.stats.map((s) => (
+                    <div key={s.label}>
+                      <dt>{s.value}</dt>
+                      <dd>{s.label}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <div className="project-card__footer">
+                  <ul className="project-card__tools" aria-label="Tools used">
+                    {p.tools.map((t) => (
+                      <li key={t}>{t}</li>
                     ))}
                   </ul>
-
-                  <h3 className="project-card__title">{p.title}</h3>
-                  <p className="project-card__summary">{p.summary}</p>
-
-                  <dl className="project-card__stats">
-                    {p.stats.map((s) => (
-                      <div key={s.label}>
-                        <dt>{s.value}</dt>
-                        <dd>{s.label}</dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <div className="project-card__footer">
-                    <ul className="project-card__tools" aria-label="Tools used">
-                      {p.tools.map((t) => (
-                        <li key={t}>{t}</li>
-                      ))}
-                    </ul>
-                    <a
-                      className="project-card__link"
-                      href={p.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`View ${p.title} on GitHub`}
-                    >
-                      <SiGithub aria-hidden="true" />
-                      View project
-                      <TbArrowUpRight className="project-card__arrow" aria-hidden="true" />
-                    </a>
-                  </div>
+                  <a
+                    className="project-card__link"
+                    href={p.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View ${p.title} on GitHub`}
+                  >
+                    <SiGithub aria-hidden="true" />
+                    View project
+                    <TbArrowUpRight className="project-card__arrow" aria-hidden="true" />
+                  </a>
                 </div>
               </div>
 
-              {/* book cover over the card; swings open from the left edge */}
               <div className="project-card__cover" aria-hidden="true">
                 {React.createElement(p.icons[0].Icon, { className: "project-card__cover-mark" })}
                 <span className="project-card__cover-num">{String(i + 1).padStart(2, "0")}</span>
-                <span className="project-card__cover-text">
-                  <span className="project-card__cover-cat">{p.category}</span>
-                  <span className="project-card__cover-title">{p.title}</span>
-                  <span className="project-card__cover-icons">
-                    {p.icons.map(({ name, Icon, color }) => (
-                      <Icon key={name} style={{ color }} />
-                    ))}
-                  </span>
+                <span className="project-card__cover-cat">{p.category}</span>
+                <span className="project-card__cover-title">{p.title}</span>
+                <span className="project-card__cover-icons">
+                  {p.icons.map(({ name, Icon, color }) => (
+                    <Icon key={name} style={{ color }} />
+                  ))}
                 </span>
+              </div>
               </div>
             </article>
           ))}
