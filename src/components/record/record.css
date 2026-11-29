@@ -271,20 +271,6 @@
 .xp__card {
   padding: 2.4rem 2.6rem;
 }
-/* background line design: a fine blueprint grid fading out from the top-right corner */
-.xp__card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1; /* above the card glow layers, below the text */
-  pointer-events: none;
-  background-image: linear-gradient(rgba(108, 99, 255, 0.2) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(108, 99, 255, 0.2) 1px, transparent 1px);
-  background-size: 22px 22px;
-  background-position: right -1px top -1px;
-  -webkit-mask: radial-gradient(circle at 100% 0%, #000, transparent 60%);
-  mask: radial-gradient(circle at 100% 0%, #000, transparent 60%);
-}
 .xp__top {
   display: flex;
   justify-content: space-between;

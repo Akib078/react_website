@@ -41,10 +41,10 @@
   bottom: 0;
   width: min(70rem, 90%);
   height: 100%;
-  background-image: linear-gradient(rgba(108, 99, 255, 0.2) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(108, 99, 255, 0.2) 1px, transparent 1px),
+  background-image: linear-gradient(rgba(108, 99, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108, 99, 255, 0.1) 1px, transparent 1px),
     /* soft glow in the corner */
-    radial-gradient(circle at 100% 100%, rgba(108, 99, 255, 0.22), rgba(0, 212, 255, 0.06) 35%, transparent 60%);
+    radial-gradient(circle at 100% 100%, rgba(108, 99, 255, 0.11), rgba(0, 212, 255, 0.03) 35%, transparent 60%);
   background-size: 22px 22px, 22px 22px, 100% 100%;
   background-position: right -1px bottom -1px, right -1px bottom -1px, 0 0;
   -webkit-mask-image: radial-gradient(circle at 100% 100%, #000, transparent 60%);
