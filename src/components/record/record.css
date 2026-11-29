@@ -134,12 +134,13 @@
   align-items: start;
   margin: 0 0 8rem;
 }
-/* a screen-tall column pinned to the screen; the year sits in its vertical middle
+/* the year column is pinned to the screen; the year sits around its vertical middle
    while the cards scroll past */
 .xp-wrap__year {
   position: sticky;
-  top: 0;
-  height: 100vh;
+  /* sits next to the first card at first, then pins with its middle at mid-screen */
+  top: calc(50vh - 12rem);
+  height: auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -225,14 +226,16 @@
   position: relative;
   list-style: none;
   margin: 0;
-  padding: 24vh 0 4vh 4.2rem; /* first card starts below the year, like the reference */
+  /* a little breathing room under the "Work Experience" heading, more on taller screens */
+  --xp-top: clamp(4rem, 8vh, 10rem);
+  padding: var(--xp-top) 0 4vh 4.2rem;
 }
 .xp::before {
   /* the vertical line */
   content: "";
   position: absolute;
   left: 1.1rem;
-  top: calc(24vh + 1rem);
+  top: calc(var(--xp-top) + 1rem);
   bottom: calc(4vh + 1rem);
   width: 2px;
   background: linear-gradient(180deg, var(--accent), rgba(108, 99, 255, 0.08));
@@ -267,6 +270,20 @@
 
 .xp__card {
   padding: 2.4rem 2.6rem;
+}
+/* background line design: a fine blueprint grid fading out from the top-right corner */
+.xp__card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* above the card glow layers, below the text */
+  pointer-events: none;
+  background-image: linear-gradient(rgba(108, 99, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108, 99, 255, 0.2) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: right -1px top -1px;
+  -webkit-mask: radial-gradient(circle at 100% 0%, #000, transparent 60%);
+  mask: radial-gradient(circle at 100% 0%, #000, transparent 60%);
 }
 .xp__top {
   display: flex;

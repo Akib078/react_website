@@ -619,8 +619,9 @@ a.contact__value:focus-visible {
   .contact__info {
     padding: 1.6rem;
   }
+  /* the "opens your email app" hint is hidden on phones */
   .contact__note {
-    min-width: 0;
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

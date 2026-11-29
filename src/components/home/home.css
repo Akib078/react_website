@@ -141,7 +141,7 @@
   /* crop: from just above the head down to the bottom of the shirt pocket */
   object-position: 50% 50%;
   transform: scale(1.667);
-  transform-origin: 50% 33.3%;
+  transform-origin: 50% 28.5%; /* a little more space above the head */
   filter: saturate(0.85) brightness(0.92);
   box-shadow: 0 24px 70px rgba(var(--shadow-rgb), calc(0.6 * var(--shadow-k)));
 }
@@ -311,6 +311,9 @@ html[data-theme="light"] .home__photo-wrap::after {
   padding: 0.85em 2em;
   border: 1px solid transparent;
   border-radius: 50px;
+  /* paint the gradient under the transparent border too, so it doesn't tile and
+     show the opposite colour as a thin line at the rounded ends */
+  background-origin: border-box;
   color: #fff;
   font-weight: 700;
   font-size: 1.5rem;

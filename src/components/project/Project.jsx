@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "../certifications/certifications.css"; // shared full-size viewer styles
 import "./project.css";
-import WaterBubbles from "../common/WaterBubbles";
+import FallingLeaves from "../common/FallingLeaves";
 import DotGrid from "../common/DotGrid";
 import {
   SiJira,
@@ -219,8 +219,13 @@ const Project = () => {
             >
               {/* left page: screenshot in a small tilted browser-window frame */}
               <div className="project-card__left project-card__sheet">
-              <WaterBubbles seed={i + 2} count={10} />
+              <FallingLeaves seed={i + 2} />
               <span className="project-card__spotlight" aria-hidden="true" />
+              {/* "Project 01" pill at the top of the photo page */}
+              <span className="project-card__label" aria-hidden="true">
+                <span className="projects__dot" />
+                Project {String(i + 1).padStart(2, "0")}
+              </span>
               <div className="project-card__media">
                 <span className="project-card__glow" aria-hidden="true" />
                 <button
@@ -248,7 +253,7 @@ const Project = () => {
               {/* right page: turns like a book page — details on the front, cover on the back */}
               <div className="project-card__page">
               <div className="project-card__body project-card__sheet">
-                <WaterBubbles seed={i + 7} count={10} />
+                <FallingLeaves seed={i + 7} />
                 {React.createElement(p.icons[0].Icon, {
                   className: "project-card__watermark",
                   "aria-hidden": true,
