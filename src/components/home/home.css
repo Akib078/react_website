@@ -110,7 +110,6 @@
   background: conic-gradient(
     from var(--ring-angle),
     transparent 0 40%,
-    color-mix(in srgb, var(--role) 0%, transparent) 40%,
     var(--role) 70%,
     transparent 72% 100%
   );
