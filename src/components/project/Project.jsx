@@ -29,9 +29,6 @@ import shotOla from "../pic/projects/ola.jpg";
 import shotCoffee from "../pic/projects/maven-coffee.jpg";
 import shotBooker from "../pic/projects/restful-booker.jpg";
 
-import Aos from "aos";
-import "aos/dist/aos.css";
-Aos.init();
 
 // Tool logos (brand colours) shown on the project cards
 const T = {
@@ -203,10 +200,6 @@ const Project = () => {
           <h2 className="projects__title">
             Featured <span>Projects</span>
           </h2>
-          <p className="projects__summary">
-            Real work across business analysis, QA and data: from requirements and test suites
-            to dashboards that drive decisions.
-          </p>
         </header>
 
         <div className="projects__list">

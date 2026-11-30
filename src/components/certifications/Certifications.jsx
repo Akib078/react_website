@@ -11,9 +11,6 @@ import {
 } from "react-icons/tb";
 import certItbd from "../pic/cert-it-training-bd.png";
 import certSimplilearn from "../pic/cert-simplilearn-powerbi.png";
-import Aos from "aos";
-import "aos/dist/aos.css";
-Aos.init();
 
 // Details read from the certificate images; links from Akib_Rahman_Resume.pdf
 const CERTS = [
@@ -22,6 +19,7 @@ const CERTS = [
     issuer: "Simplilearn SkillUp",
     kind: "Declaration of Completion",
     image: certSimplilearn,
+    imageSize: [1104, 780], // intrinsic size: reserves the space before the lazy image loads
     meta: [
       { Icon: TbCalendar, label: "Issued", value: "2 Jan 2026" },
       { Icon: TbHash, label: "Certificate code", value: "10179668" },
@@ -34,6 +32,7 @@ const CERTS = [
     issuer: "IT Training BD",
     kind: "Certificate of Completion",
     image: certItbd,
+    imageSize: [2000, 1414],
     meta: [
       { Icon: TbHash, label: "Certificate no.", value: "ITB-B28-4920" },
       { Icon: TbUser, label: "Trainer", value: "Sabiul Islam Rashed" },
@@ -98,7 +97,13 @@ const Certifications = () => {
                   <TbRosetteDiscountCheckFilled aria-hidden="true" />
                   Certified
                 </span>
-                <img src={c.image} alt={`${c.kind}: ${c.title}, ${c.issuer}`} loading="lazy" />
+                <img
+                  src={c.image}
+                  alt={`${c.kind}: ${c.title}, ${c.issuer}`}
+                  width={c.imageSize[0]}
+                  height={c.imageSize[1]}
+                  loading="lazy"
+                />
                 <span className="cert__zoom" aria-hidden="true">
                   <TbZoomIn />
                   View full size

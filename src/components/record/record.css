@@ -59,15 +59,10 @@
   font-weight: 600;
   line-height: 1.2;
   color: var(--text);
-  margin-bottom: 1.6rem;
+  margin-bottom: 0;
 }
 .about__title span {
   color: var(--role);
-}
-.about__summary {
-  font-size: 1.6rem;
-  line-height: 1.7;
-  color: var(--muted);
 }
 
 .about__group {
@@ -407,6 +402,37 @@
   opacity: 1;
   translate: 0 0;
 }
+/* border: same as the certification cards, a slowly rotating violet gradient
+   (1.5px) with their drop shadow; the card inside keeps its own background */
+@property --edu-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.edu__card {
+  border: 1.5px solid transparent;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box,
+    conic-gradient(
+        from var(--edu-angle),
+        rgba(108, 99, 255, 0.8),
+        rgba(108, 99, 255, 0.06) 25%,
+        rgba(var(--ink-rgb), 0.12) 50%,
+        rgba(108, 99, 255, 0.06) 75%,
+        rgba(108, 99, 255, 0.8)
+      )
+      border-box;
+  box-shadow: 0 25px 50px -15px rgba(var(--shadow-rgb), calc(0.7 * var(--shadow-k)));
+  animation: edu-border 9s linear infinite;
+}
+.edu__card:hover {
+  border-color: transparent;
+  box-shadow: 0 25px 50px -15px rgba(var(--shadow-rgb), calc(0.7 * var(--shadow-k)));
+}
+@keyframes edu-border {
+  to {
+    --edu-angle: 360deg;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .edu__card {
     opacity: 1;
@@ -548,39 +574,6 @@ html[data-theme="light"] .edu__aurora {
   opacity: 1;
 }
 
-/* light beam that keeps travelling around the card border */
-@property --beam {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-.edu__beam {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: inherit;
-  padding: 1.5px;
-  pointer-events: none;
-  background: conic-gradient(
-    from var(--beam),
-    transparent 0 72%,
-    rgba(108, 99, 255, 0.2) 80%,
-    rgba(0, 212, 255, 0.95) 92%,
-    rgba(255, 255, 255, 0.95) 95%,
-    transparent 97%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: edu-beam 7s linear infinite;
-  animation-delay: calc(var(--i) * -2.3s);
-}
-@keyframes edu-beam {
-  to {
-    --beam: 360deg;
-  }
-}
-
 /* soft spotlight that follows the mouse */
 .edu__spot {
   position: absolute;
@@ -629,9 +622,11 @@ html[data-theme="light"] .edu__glyphs i {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .edu__beam,
   .edu__glyphs {
     display: none;
+  }
+  .edu__card {
+    animation: none;
   }
   .edu__ring-fill,
   .edu__ring .fa {
@@ -643,6 +638,11 @@ html[data-theme="light"] .edu__glyphs i {
 @media (max-width: 900px) {
   .edu {
     grid-template-columns: 1fr 1fr;
+  }
+  /* the year bar below already starts with room for the navbar, so the heading needs
+     no extra gap of its own here */
+  .about__group:has(+ .xp-wrap) {
+    margin-bottom: 0;
   }
   /* phones/tablets: year pinned to the top of the screen, cards scroll beneath it */
   .xp-wrap {

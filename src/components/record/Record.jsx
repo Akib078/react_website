@@ -3,9 +3,6 @@ import "./record.css";
 import CardFx from "../common/CardFx";
 import DotGrid from "../common/DotGrid";
 import EduCard from "./EduCard";
-import Aos from "aos";
-import "aos/dist/aos.css";
-Aos.init();
 
 // Content taken from Akib_Rahman_Resume.pdf
 const EXPERIENCE = [
@@ -147,11 +144,6 @@ const Record = () => {
           <h2 className="about__title">
             Experience <span>&amp;</span> Education
           </h2>
-          <p className="about__summary">
-            Analytical, detail-oriented professional working across product management, QA and
-            business analysis: turning business needs into clear requirements, and making sure
-            what ships actually works.
-          </p>
         </header>
 
         {/* ---------- Experience timeline ---------- */}

@@ -4,9 +4,6 @@ import hero from "../pic/hero-violet.jpg";
 import heroLight from "../pic/hero-light.jpg";
 import cv from "../pic/Akib_Rahman_Resume.pdf";
 import { Typewriter } from "react-simple-typewriter";
-import Aos from "aos";
-import "aos/dist/aos.css";
-Aos.init();
 
 const Home = () => {
   return (

@@ -94,7 +94,7 @@
   inset: 0;
   border-radius: 50%;
   padding: 2px;
-  background: conic-gradient(from var(--ring-angle), #6c63ff, rgba(108, 99, 255, 0) 30%, rgba(108, 99, 255, 0) 55%, #6c63ff 85%, #6c63ff);
+  background: conic-gradient(from 0deg, #6c63ff, rgba(108, 99, 255, 0) 30%, rgba(108, 99, 255, 0) 55%, #6c63ff 85%, #6c63ff);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -108,7 +108,7 @@
   padding: 2px;
   pointer-events: none;
   background: conic-gradient(
-    from var(--ring-angle),
+    from 0deg,
     transparent 0 40%,
     var(--role) 70%,
     transparent 72% 100%
@@ -168,11 +168,6 @@ html[data-theme="light"] .home__photo-wrap::after {
   position: relative;
   overflow: hidden;
   background: var(--surface-2);
-}
-@property --ring-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
 }
 /* Concentric light rings behind the photo */
 .home__rings {
@@ -247,9 +242,11 @@ html[data-theme="light"] .home__photo-wrap::after {
     transform: translate(-10px, -8px) scale(1.04);
   }
 }
+/* the rings are circles, so turning the whole ring looks exactly like turning its
+   gradient, but runs on the GPU instead of repainting every frame */
 @keyframes home__spin {
   to {
-    --ring-angle: 360deg;
+    rotate: 360deg;
   }
 }
 

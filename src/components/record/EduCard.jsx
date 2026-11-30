@@ -67,7 +67,6 @@ const EduCard = ({ e, i }) => {
       onMouseMove={onMove}
     >
       <span className="edu__aurora" aria-hidden="true" />
-      <span className="edu__beam" aria-hidden="true" />
       <span className="edu__spot" aria-hidden="true" />
       <span className="edu__glyphs" aria-hidden="true">
         {GLYPHS[i % GLYPHS.length].map(([g, x, size, dur, delay], k) => (

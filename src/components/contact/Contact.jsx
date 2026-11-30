@@ -9,9 +9,6 @@ import {
 } from "react-icons/tb";
 import DotGrid from "../common/DotGrid";
 import Sparkles from "../common/Sparkles";
-import Aos from "aos";
-import "aos/dist/aos.css";
-Aos.init();
 
 const EMAIL = "rahmanakib03@gmail.com";
 
@@ -72,9 +69,13 @@ const Contact = () => {
     let prev = null; // plane centre last frame
     let lastDot = null; // where the last dot was placed
     let angle = null; // current heading of the plane, degrees
+    let back = 0; // plane centre -> tail distance (px); measured once, it never changes
 
+    // All reads happen first, then the writes, so the browser only has to work out
+    // styles/layout once per frame (reading after writing forced it to do it twice).
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      if (!back) back = parseFloat(getComputedStyle(plane).width) * 0.42;
       const b = box.getBoundingClientRect();
       const r = plane.getBoundingClientRect();
       const x = r.left + r.width / 2 - b.left;
@@ -89,7 +90,6 @@ const Contact = () => {
           const target = (Math.atan2(dy, dx) * 180) / Math.PI;
           angle = angle == null ? target : angle + ((((target - angle) % 360) + 540) % 360 - 180) * 0.15;
           plane.style.rotate = `${angle.toFixed(1)}deg`;
-          const back = parseFloat(getComputedStyle(plane).width) * 0.42; // centre -> tail
           const tx = x - (dx / d) * back;
           const ty = y - (dy / d) * back;
           if (!lastDot || Math.hypot(tx - lastDot.x, ty - lastDot.y) >= GAP) {
@@ -112,6 +112,7 @@ const Contact = () => {
     const io = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(raf);
       prev = null;
+      back = 0; // re-measure (the text size may have changed while away)
       if (entry.isIntersecting) raf = requestAnimationFrame(tick);
     });
     io.observe(box);
@@ -153,7 +154,9 @@ const Contact = () => {
         </header>
 
         <div className="contact__box" ref={boxRef}>
-          <span className="contact__beam" aria-hidden="true" />
+          <span className="contact__beam" aria-hidden="true">
+            <i />
+          </span>
           <span className="contact__trail" aria-hidden="true" />
           {/* paper plane that flies across the cards now and then */}
           <span className="contact__flight" aria-hidden="true">

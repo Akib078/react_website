@@ -86,3 +86,16 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Performance: sections and cards that are off screen get data-offscreen (set in App.js), which
+   freezes their looping decorative animations so the phone is not drawing them
+   while nobody can see them. They carry on from the same frame when the section
+   comes back, so the design is unchanged. Transitions are not affected. */
+[data-offscreen],
+[data-offscreen]::before,
+[data-offscreen]::after,
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}

@@ -382,12 +382,10 @@ a.contact__value:focus-visible {
   translate: 0 0;
 }
 
-/* light beam running around the box border */
-@property --cbeam {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
+/* light beam running around the box border. The masked span is the border ring; the
+   gradient inside it turns as a GPU transform (same look as turning the gradient
+   angle, without repainting every frame). The inner square is big enough to always
+   cover the box (cqw/cqh = the ring's size). */
 .contact__beam {
   position: absolute;
   inset: -1px;
@@ -395,25 +393,35 @@ a.contact__value:focus-visible {
   border-radius: inherit;
   padding: 1.5px;
   pointer-events: none;
-  background: conic-gradient(
-    from var(--cbeam),
-    transparent 0 72%,
-    rgba(108, 99, 255, 0.9) 84%,
-    #00d4ff 90%,
-    transparent 96%
-  );
+  container-type: size;
+  overflow: hidden; /* keep the turning square from adding scroll space below the page */
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   opacity: 0;
   transition: opacity 1s ease 0.8s;
+}
+.contact__beam > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100cqw + 100cqh + 8px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 72%,
+    rgba(108, 99, 255, 0.9) 84%,
+    #00d4ff 90%,
+    transparent 96%
+  );
   animation: contact__beam 9s linear infinite;
 }
 .is-in .contact__beam {
   opacity: 0.8;
 }
 @keyframes contact__beam {
-  to { --cbeam: 360deg; }
+  to { rotate: 360deg; }
 }
 
 /* icons pop in, then send out a soft pulse ring now and then */
@@ -634,7 +642,7 @@ a.contact__value:focus-visible {
     scale: none;
     transition: none;
   }
-  .contact__beam,
+  .contact__beam > i,
   .contact__icon::after,
   .contact__submit::before {
     animation: none !important;

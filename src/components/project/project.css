@@ -57,15 +57,10 @@
   font-weight: 600;
   line-height: 1.2;
   color: var(--text);
-  margin-bottom: 1.6rem;
+  margin-bottom: 0;
 }
 .projects__title span {
   color: var(--role);
-}
-.projects__summary {
-  font-size: 1.6rem;
-  line-height: 1.7;
-  color: var(--muted);
 }
 .projects__dot {
   flex-shrink: 0;
